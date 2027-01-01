@@ -4,8 +4,8 @@ const Counter = () => {
   return (
     <>
       <div className="min-h-[250px] flex items-center justify-center p-6">
-        <div className="w-full max-w-sm bg-white border border-gray-200 rounded-2xl shadow-lg p-8 text-center">
-          <h2 className="text-xl font-bold text-gray-800 mb-6">Counter</h2>
+        <div className="w-full max-w-sm bg-(--bg-secondary) border border-(--border-primary) rounded-2xl shadow-lg p-8 text-center group-hover:-translate-y-1 transition-all duration-300">
+          <h2 className="text-xl font-bold text-(--text-secondary) mb-6">Counter</h2>
 
           <div className="flex items-center justify-center gap-6 mb-6">
             <button
@@ -15,7 +15,7 @@ const Counter = () => {
               +
             </button>
 
-            <div className="text-4xl font-extrabold text-gray-900 min-w-16">
+            <div className="text-4xl font-extrabold text-(--text-secondary) min-w-16">
               {count}
             </div>
 
@@ -29,7 +29,7 @@ const Counter = () => {
 
           <button
             onClick={reset}
-            className="w-full py-2.5 rounded-xl bg-gray-100 text-gray-700 font-semibold hover:bg-gray-200 transition cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-(--bg-primary) text-(--text-primary) font-semibold hover:bg-blue-600 transition cursor-pointer group"
           >
             Reset
           </button>

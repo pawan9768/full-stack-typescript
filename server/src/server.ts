@@ -102,7 +102,7 @@ app.post("/posts/bulk", async (req: Request, res: Response) => {
 //all products
 app.get("/posts", async (req: Request, res: Response) => {
   try {
-    const allProducts = await productModel.find({});
+    // const allProducts = await productModel.find({});
     // An empty object{} means there are no filtering conditions. It returns all products.
 
     // const products = await productModel.find({
@@ -128,20 +128,23 @@ app.get("/posts", async (req: Request, res: Response) => {
 
     const { search } = req.query;
     // console.log(search)
+
     const filter: FilterProduct = {};
 
     //searching using only single field
     if (typeof search === "string" && search.trim()) {
+      const searchValue = search.trim();
+
       filter.$or = [
         {
           name: {
-            $regex: search,
+            $regex: searchValue,
             $options: "i",
           },
         },
         {
           description: {
-            $regex: search,
+            $regex: searchValue,
             $options: "i",
           },
         },
@@ -154,16 +157,29 @@ app.get("/posts", async (req: Request, res: Response) => {
 
       // Searching multiple fields using $or
     }
-    const searchFilter = await productModel.find(filter);
 
-    // GET	/posts?page=1&limit=10	Pagination
+    // GET /posts?page=1&limit=10 Pagination
+
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
+
     // 3. Calculate skip
     const skip = (page - 1) * limit;
 
     // 4. Get total matching products
-    const totalProducts = await productModel.countDocuments(allProducts);
+    const totalProducts = await productModel.countDocuments(filter);
+
+    // Check whether matching products exist
+    if (totalProducts === 0) {
+      return res.status(404).json({
+        message:
+          typeof search === "string" && search.trim()
+            ? `No products found matching "${search.trim()}".`
+            : "No products available.",
+        success: false,
+        products: [],
+      });
+    }
 
     // 5. Fetch paginated products
     const products = await productModel
@@ -177,44 +193,44 @@ app.get("/posts", async (req: Request, res: Response) => {
     // return res.status(200).json({
     //   success: true,
     //   message: "Products fetched successfully",
-      
+
     // });
-    
+
     //   console.log(typeof searchFilter)
     // console.log("Route called!");
     // console.log("Full URL:", req.originalUrl);
     // console.log("Query:", req.query);
     // console.log("Name:", req.query.search);
 
-    if (!searchFilter || Object.entries(searchFilter).length === 0) {
-      return res.status(404).json({
-        message: "No match found",
-        success: false,
-      });
-    } else {
-      return res.status(200).json({
-        message: "match found",
-        success: true,
-        // searchFilter,
-        pagination: {
+    return res.status(200).json({
+      message:
+        typeof search === "string" && search.trim()
+          ? "Matching products fetched successfully."
+          : "Products fetched successfully.",
+      success: true,
+
+      // searchFilter,
+
+      pagination: {
         currentPage: page,
         limit,
         totalProducts,
         totalPages,
       },
+
       products,
-      });
-    }
+    });
+
   } catch (error: unknown) {
     console.log(error);
-    res.status(400).json({
-      message: "error while getting data",
+
+    return res.status(500).json({
+      message: "Error while getting data",
       success: false,
-      Err: error,
     });
-    return;
   }
 });
+
 
 //fetch single products
 app.get("/posts/:id", async (req: Request, res: Response) => {
